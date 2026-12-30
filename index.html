@@ -12,12 +12,36 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-  <script type="module" crossorigin src="./assets/index-DMfYptOv.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-gQDAha9l.css">
+  <script type="module" crossorigin src="./assets/index-CzEn1crs.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C_W2JEz0.css">
 </head>
 <body>
 <canvas id="game" aria-label="Spielfläche von Wolkenwinkel" role="img"></canvas>
 <div id="ui"></div>
 <div id="boot">Wolkenwinkel wacht auf …</div>
+<script>
+// Rettungsanker: Startet das Spiel nicht, wird der Offline-Speicher einmal erneuert. Spielstände liegen woanders und bleiben erhalten.
+(function () {
+  var box = function () { return document.getElementById('boot'); }, asked = false;
+  function repair() {
+    var jobs = [];
+    try { if (window.caches) jobs.push(caches.keys().then(function (k) { return Promise.all(k.filter(function (n) { return n.indexOf('ww-') === 0; }).map(function (n) { return caches.delete(n); })); })); } catch (e) {}
+    try { if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (q) { return q.unregister(); })); })); } catch (e) {}
+    var go = function () { location.replace(location.pathname + '?neu=' + Date.now()); };
+    Promise.all(jobs).then(go, go); setTimeout(go, 3000);
+  }
+  function ask() {
+    if (!box() || asked) return; asked = true; var b = box(), t = document.createElement('p'), k = document.createElement('button');
+    if (!b.dataset.error) b.textContent = ''; t.textContent = navigator.onLine === false ? 'Das Laden klappt gerade nicht. Bitte einmal mit Internet öffnen.' : 'Das Laden dauert ungewöhnlich lange. Dein Spielstand bleibt erhalten.';
+    k.id = 'repair'; k.type = 'button'; k.className = 'primary'; k.textContent = 'Neu laden'; k.onclick = repair; b.append(t, k);
+  }
+  window.addEventListener('error', function (e) {
+    if (!e.target || e.target.tagName !== 'SCRIPT' || !box()) return; var again = true;
+    try { again = !!sessionStorage.getItem('ww-neu'); sessionStorage.setItem('ww-neu', '1'); } catch (x) {}
+    if (again || navigator.onLine === false) ask(); else repair();
+  }, true);
+  setTimeout(ask, 12000);
+})();
+</script>
 </body>
 </html>
